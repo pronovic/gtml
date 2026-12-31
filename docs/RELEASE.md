@@ -20,11 +20,22 @@ $ git commit -m "Release $GTML_VERSION" Changelog gtml
 $ git push
 ```
 
-3. Build the tarball
+3. Tag the release
 
 ```
-$ tar zcvf gtml-$GTML_VERSION.tar.gz gtml Changelog LICENSE CREDITS README.md docs
+$ git tag -a v$GTML_VERSION -m "Release $GTML_VERSION"
+$ git push origin v$GTML_VERSION
 ```
 
-4. [Tag a new release](https://github.com/pronovic/gtml/releases/new) at GitHub, attaching the tarball generated above
+4. Build the tarball from the tag
+
+The tarball is built from the tag, not the working tree, so it contains only committed files, and only the explicitly listed paths.  All contents must be under a single top-level `gtml-<version>/` directory, because Debian's tag2upload rejects an upstream tarball that does not have one.
+
+```
+$ git archive --format=tar --prefix=gtml-$GTML_VERSION/ v$GTML_VERSION \
+    gtml Changelog LICENSE CREDITS README.md docs | gzip -n > gtml-$GTML_VERSION.tar.gz
+$ tar tzf gtml-$GTML_VERSION.tar.gz | grep -v "^gtml-$GTML_VERSION/"   # should print nothing
+```
+
+5. [Create a new release](https://github.com/pronovic/gtml/releases/new) at GitHub from the existing tag, attaching the tarball generated above
 
